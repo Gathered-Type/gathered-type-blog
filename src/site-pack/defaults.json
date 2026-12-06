@@ -1,0 +1,39 @@
+{
+  "name": "Gathered Type",
+  "locale": "en",
+  "editorialLocale": "en-US",
+  "editorialTimeZone": "UTC",
+  "editorialTimeZoneLabel": "UTC",
+  "editorialWindowStartDescription": "Earliest hour to post (local editorial time, 0–23).",
+  "editorialWindowEndDescription": "Latest hour to post (local editorial time, 1–24).",
+  "editorialUtcOffsetHours": 0,
+  "readerDateFormat": {"year": "numeric", "month": "long", "day": "numeric"},
+  "editorialDateFormats": {"dashboard": {"weekday": "long", "month": "long", "day": "numeric"}, "short": {"month": "short", "day": "numeric"}, "event": {"month": "short", "day": "numeric", "hour": "numeric", "minute": "2-digit"}, "moderation": {"month": "short", "day": "numeric", "year": "numeric", "hour": "numeric", "minute": "2-digit"}, "scheduled": {"dateStyle": "medium", "timeStyle": "short"}},
+  "scheduledDateLocale": null,
+  "editorialWindowStartHour": 8,
+  "editorialWindowEndHour": 20,
+  "readerNumberLocale": "en-US",
+  "origin": "http://localhost:3051",
+  "accent": "#3c624c",
+  "storedAccent": "#3c624c",
+  "tagline": "",
+  "masthead": "/gathered-type-logo-horizontal.svg",
+  "adminTitleSuffix": " — Gathered Type CMS",
+  "adminIcon": { "rel": "icon", "type": "image/svg+xml", "url": "/favicon.svg" },
+  "adminMark": "/gathered-type-icon.svg",
+  "shareMark": "/gathered-type-mark.svg",
+  "shareImage": { "url": "/default-social.jpg", "width": 1200, "height": 630 },
+  "icons": {
+    "icon": [
+      { "url": "/favicon.svg", "type": "image/svg+xml" },
+      { "url": "/favicon-32.png", "sizes": "32x32", "type": "image/png" }
+    ],
+    "apple": { "url": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  },
+  "socialSource": "gathered-type-website",
+  "shareFilenamePrefix": "share",
+  "storageNamespace": "gathered-type",
+  "databaseBackupPrefix": "gathered-type-blog",
+  "downloadPath": "/_gathered-type/public/campaigns",
+  "openRouterAppName": "Gathered Type Blog"
+}

@@ -1,0 +1,37 @@
+node_modules
+.next
+.git
+.github
+.vscode
+.idea
+.env
+.env.*
+!.env.example
+.postgres-data
+coverage
+README.md
+*.log
+.DS_Store
+.claude
+
+
+# Local package cache is not source or runtime data.
+.pnpm-store/
+
+# Downloaded agent documentation is not part of the application.
+.next-docs/
+.payload-docs/
+.payload-docs-index/
+
+# Local uploads and source archives
+.local/
+
+**/node_modules
+src/site-pack/generated/
+public/installation-assets/
+# Bundled font copies are materialized during the build.
+public/fonts/NOTICE.md
+public/fonts/**/OFL.txt
+public/fonts/roboto/*.txt
+public/fonts/content/
+public/fonts/nokora/

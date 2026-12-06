@@ -1,0 +1,53 @@
+@font-face {
+  font-family: 'Content';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/content/Content-Regular.ttf') format('truetype');
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Content';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/content/Content-Bold.ttf') format('truetype');
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Bayon';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/bayon/Bayon-Regular.ttf') format('truetype');
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Nokora';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/nokora/Nokora-Variable.ttf') format('truetype');
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Lilita One';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/lilita-one/LilitaOne-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Roboto';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/roboto/Roboto-Regular.ttf') format('truetype');
+}
+
+:root {
+  --font-content: 'Content';
+  --font-bayon: 'Bayon';
+  --font-nokora: 'Nokora';
+  --font-lilita-one: 'Lilita One';
+  --font-roboto: 'Roboto';
+}
