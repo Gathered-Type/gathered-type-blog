@@ -25,3 +25,11 @@ Use a dedicated private bucket and the runtime variables `BACKUP_S3_ENDPOINT`,
 and optional `BACKUP_S3_REGION` and `BACKUP_S3_PREFIX`. Keep the feature inert
 when required variables are missing. Keep credentials and database connection
 strings out of logs, responses and run history.
+
+# Working copy and public repository
+
+This project lives in two repositories. Maintainers develop in a private working copy, which also carries one installation's own material. The open source project at `https://github.com/Gathered-Type/gathered-type-blog` is generated from that working copy by an export, so each update arrives there as a snapshot. Run `git remote get-url origin` to see which one you are in.
+
+- Write each feature or fix once, in the working copy, in a form that is safe to publish: generic behavior in shared code, installation-specific material only in the installation pack, and invented examples in tests, fixtures, help text and comments.
+- Do not develop in a checkout of the public repository. The next export replaces its tracked files, so a change made only there is lost. Make the change in the working copy and publish it from there.
+- This describes how the maintainers work. In your own installation or fork, change the code freely.
