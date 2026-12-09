@@ -26,6 +26,10 @@ and optional `BACKUP_S3_REGION` and `BACKUP_S3_PREFIX`. Keep the feature inert
 when required variables are missing. Keep credentials and database connection
 strings out of logs, responses and run history.
 
+## Checks before pushing
+
+Run the checks on your machine before you push: `pnpm typecheck`, `pnpm lint` and the `pnpm test:*` suites that cover your change (`.github/workflows/build.yml` lists them all). Keep a pull request as a draft while you iterate, since hosted checks skip drafts, and mark it ready once the local checks pass. Push finished work together: every push to a ready pull request runs the full suite again, and hosted minutes are limited.
+
 # Working copy and public repository
 
 This project lives in two repositories. Maintainers develop in a private working copy, which also carries one installation's own material. The open source project at `https://github.com/Gathered-Type/gathered-type-blog` is generated from that working copy by an export, so each update arrives there as a snapshot. Run `git remote get-url origin` to see which one you are in.

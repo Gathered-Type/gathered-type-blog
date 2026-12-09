@@ -13,10 +13,11 @@ concurrency:
 
 jobs:
   build:
-    # Drafts are validated when marked ready for review.
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    timeout-minutes: 25
-    runs-on: ubuntu-latest
+    # Drafts are validated when marked ready for review. In a private working
+    # copy the merged result is not built again: its pull request already ran.
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'push' || !github.event.repository.private)
+    timeout-minutes: 40
+    runs-on: ${{ (github.actor != 'dependabot[bot]' && vars.CI_RUNNER) || 'ubuntu-latest' }}
     services:
       postgres:
         image: postgres:17-alpine
