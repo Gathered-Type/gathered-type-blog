@@ -1,3 +1,4 @@
+import { message } from '@/i18n'
 import { getSiteIdentity } from '@/lib/get-site-identity'
 import {
   type DefaultNodeTypes,
@@ -5,9 +6,12 @@ import {
   type SerializedInlineBlockNode,
 } from '@payloadcms/richtext-lexical'
 import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
+import { MessageCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { mediaSrcSet } from '@/lib/content'
+import { contactInvitationHref } from '@/lib/urls'
+import type { ContactInvitationBlock, SiteSetting } from '@/payload-types'
 import { sitePack } from '@/site-pack'
 import { splitForNewsletter } from '@/lib/newsletter-placement'
 import { GhostNewsletter } from '@/components/ghost-newsletter'
@@ -74,7 +78,9 @@ type BibleVerseBlockFields = {
   reference: string
   passage?: string
 }
-type AnyBlockNode = SerializedBlockNode<DropCapBlockFields | VideoEmbedBlockFields>
+type AnyBlockNode = SerializedBlockNode<
+  DropCapBlockFields | VideoEmbedBlockFields | ContactInvitationBlock
+>
 type AnyInlineBlockNode = SerializedInlineBlockNode<BibleVerseBlockFields>
 type ContentNode = DefaultNodeTypes | AnyBlockNode | AnyInlineBlockNode
 
@@ -116,9 +122,19 @@ function findFirstUploadId(node: unknown): number | string | null {
 // is null unless the caller (the post page) determined there's no hero above the
 // body — in which case the first body image is the LCP candidate.
 const makeConverters =
-  (eagerId: number | string | null): JSXConvertersFunction<ContentNode> =>
+  (
+    eagerId: number | string | null,
+    articleContact: SiteSetting['articleContact'],
+  ): JSXConvertersFunction<ContentNode> =>
   ({ defaultConverters }) => ({
     ...defaultConverters,
+    heading: (args) => {
+      const { node, nodesToJSX } = args
+      const id = (node as { readerId?: string }).readerId
+      if (!id && typeof defaultConverters.heading === 'function') return defaultConverters.heading(args)
+      const Tag = node.tag
+      return <Tag id={id}>{nodesToJSX({ nodes: node.children })}</Tag>
+    },
     text: ({ node }) => {
       const text = typeof node.text === 'string' ? node.text : ''
       return applyTextFormat(renderTextWithKhmerQuotes(text), node.format ?? 0)
@@ -189,6 +205,23 @@ const makeConverters =
       return img
     },
     blocks: {
+      contactInvitation: ({ node }) => {
+        const { heading, linkText, url } = node.fields
+        const href = contactInvitationHref(url) ?? contactInvitationHref(articleContact?.url)
+        const label =
+          (typeof linkText === 'string' && linkText.trim()) || articleContact?.linkText?.trim()
+        if (!href || !label) return null
+        const title = typeof heading === 'string' ? heading.trim() : ''
+        return (
+          <div className="article-contact-invitation">
+            {title && <h2>{title}</h2>}
+            <a href={href}>
+              <MessageCircle size={18} aria-hidden="true" />
+              <span>{label}</span>
+            </a>
+          </div>
+        )
+      },
       dropCap: ({ node }) => {
         const fields = node.fields as DropCapBlockFields
         return <span className="dropcap">{fields.character}</span>
@@ -222,7 +255,7 @@ const makeConverters =
             >
               <iframe
                 src={src}
-                title="Embedded video"
+                title={message('video')}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 style={{
@@ -270,18 +303,19 @@ export async function PostContent({
   const eagerId = eagerFirstImage
     ? findFirstUploadId((data as { root?: unknown } | null)?.root)
     : null
-  const brand = withNewsletter ? await getSiteIdentity() : null
-  const split = brand?.showNewsletter ? splitForNewsletter(data) : null
-  if (split && brand) return (
+  const brand = await getSiteIdentity()
+  const converters = makeConverters(eagerId, brand.articleContact)
+  const split = withNewsletter && brand.showNewsletter ? splitForNewsletter(data) : null
+  if (split) return (
     <>
-      <RichText data={split.before as never} converters={makeConverters(eagerId)} />
+      <RichText data={split.before as never} converters={converters} />
       <GhostNewsletter variant="inline" siteName={brand.localName} />
       <RichText
         className="payload-richtext article-continuation"
         data={split.after as never}
-        converters={makeConverters(eagerId)}
+        converters={converters}
       />
     </>
   )
-  return <RichText data={data as never} converters={makeConverters(eagerId)} />
+  return <RichText data={data as never} converters={converters} />
 }

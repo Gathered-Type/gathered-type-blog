@@ -71,6 +71,11 @@ export function prepareSite(root = repoRoot) {
 
   mkdirSync(generatedDir, { recursive: true })
   writeIfChanged(join(generatedDir, 'pack.ts'), `export default ${JSON.stringify(pack, null, 2)}\n`)
+  const hasInstallationReader = configured && existsSync(join(installationDir, 'reader/index.ts'))
+  writeIfChanged(join(generatedDir, 'reader-settings.ts'), `export const hasInstallationReader = ${hasInstallationReader}\n`)
+  writeIfChanged(join(generatedDir, 'reader.ts'), hasInstallationReader
+    ? "export { installationReader } from '../../../private/brand/reader'\n"
+    : "export const installationReader: import('../../themes/installation').InstallationReader | undefined = undefined\n")
   // Explicit browser projection. Never spread the pack into this module.
   const browserSettings = {
     locale: pack.locale,
@@ -102,6 +107,16 @@ export function prepareSite(root = repoRoot) {
   const assets = configured
     ? prepareSiteAssets(root, generatedDir, assetsDir, declaredAssets)
     : prepareSiteAssets(root, generatedDir, join(defaultsDir, 'default-assets'))
+  // Fontsource serves the font files through the bundler. Include each face's
+  // copyright and license with the public assets shipped in the same build.
+  if (root === repoRoot) {
+    const { dependencies } = readPack(root, 'package.json')
+    const licenses = Object.keys(dependencies)
+      .filter((name) => name.startsWith('@fontsource/') || name.startsWith('@fontsource-variable/'))
+      .map((name) => name + '\n' + readFileSync(join(root, 'node_modules', name, 'LICENSE'), 'utf8'))
+    mkdirSync(join(root, 'public/fonts'), { recursive: true })
+    writeIfChanged(join(root, 'public/fonts/reader-licenses.txt'), licenses.join('\n\n'))
+  }
   return { pack, assets }
 }
 

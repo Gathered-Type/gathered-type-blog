@@ -10,6 +10,7 @@ Start with a fresh clone, your publication name, and the language your readers u
 | Marketing | [Gathered-Type/gathered-type-marketing](https://github.com/Gathered-Type/gathered-type-marketing) | README in Marketing |
 | Insights | [Gathered-Type/gathered-type-insights](https://github.com/Gathered-Type/gathered-type-insights) | README in Insights |
 | Video Studio | [Gathered-Type/gathered-type-video-studio](https://github.com/Gathered-Type/gathered-type-video-studio) | README in Video Studio |
+| Planner (Sastra) | [Gathered-Type/sastra](https://github.com/Gathered-Type/sastra) | README in Sastra |
 
 Use the [suite language guide](suite-languages.md) when setting up more than one app.
 

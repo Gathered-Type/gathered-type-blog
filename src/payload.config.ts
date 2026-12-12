@@ -12,6 +12,7 @@ import sharp from 'sharp'
 
 import { seoFieldsWithGeoGenerator } from './fields/postSearch'
 import { BibleVerse } from './blocks/BibleVerse'
+import { ContactInvitation } from './blocks/ContactInvitation'
 import { DropCap } from './blocks/DropCap'
 import { VideoEmbed } from './blocks/VideoEmbed'
 import { Categories } from './collections/Categories'
@@ -203,7 +204,7 @@ export default buildConfig({
         },
       }),
       BlocksFeature({
-        blocks: [VideoEmbed, DropCap],
+        blocks: [VideoEmbed, DropCap, ContactInvitation],
         // BibleVerse sits inside paragraphs (not on its own line). Authors
         // insert via the slash menu while typing prose; readers see a styled
         // chip linking to BibleGateway.

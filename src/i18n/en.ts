@@ -1,4 +1,10 @@
 export const en = {
+  articleContents: 'In this article',
+  smallerText: 'Smaller text',
+  largerText: 'Larger text',
+  browsePassages: 'Browse by passage',
+  keyPassage: 'Key passage',
+  readDuration: '{0} min read',
   newsletterTitle: 'Get new articles by email',
   newsletterInlineTitle: 'Read the latest from {site}',
   newsletterDescription: 'Sign up for free to receive new articles and updates from {site}.',

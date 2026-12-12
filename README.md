@@ -2,18 +2,33 @@
 
 Publish articles and pages from a Payload CMS editor. Gathered Type Blog runs with Next.js, PostgreSQL, and filesystem media. A fresh installation has an empty library. Editors can set their own name, artwork, colors, navigation, and reader language.
 
-## Set up with a coding agent
+## Launch Blog with your AI agent
 
-Clone the repository and open it in your coding agent.
+Choose a domain and the language your readers use. Once the site is running, pick a theme and publish a test article with an image.
 
-```sh
-git clone https://github.com/Gathered-Type/gathered-type-blog.git
-cd gathered-type-blog
+You own the hosting account and pay the provider directly. Copy this prompt into an AI coding agent that can run commands.
+
+```text
+Help me launch Blog from https://github.com/Gathered-Type/gathered-type-blog
+Read AGENTS.md and setup/README.md. Ask about my domain, budget and region.
+Compare my existing hosting, if any, with a low-cost server. Estimate the
+monthly bill including backups and email. Use Coolify or Docker in my account.
+Ask before spending money, changing DNS or making the site public.
+Keep secrets out of chat. Ask about reader and editor languages. Help me choose a
+theme and publish a test article.
+Check sign-in, storage and backups. Show me how to restart and update it.
 ```
 
-> Follow docs/blog-setup.md to start a fresh local Gathered Type Blog. Ask me for our reader and editor languages. Use an empty local database, filesystem media, and a new local secret. Keep integrations disconnected. Verify the homepage, the first-admin screen, and both health endpoints. Let me enter my own administrator credentials in the browser.
+**Prefer to do it yourself?** [Set up Coolify](setup/README.md#recommended-for-a-dashboard), [use Docker with automatic HTTPS](setup/README.md#alternative-for-one-vps-without-a-dashboard) or [try it locally](setup/README.md#optional-local-trial) before renting a server.
 
-The [setup guide](docs/blog-setup.md) includes commands for running the blog yourself, setting your branding, and choosing any companion apps. The [localization guide](docs/localization.md) covers English, Khmer, Spanish, Arabic, and additional translations.
+<details>
+<summary>Instructions for AI agents</summary>
+
+Read [AGENTS.md](AGENTS.md) and the [setup guide](setup/README.md) first. Preserve existing installations. For a new server, prepare private settings with `node setup/host.mjs YOUR_HOSTNAME --json`. After the owner fills in missing values, add `--check` to validate them. For a local trial only, use `node setup.mjs check --json`, then `node setup.mjs start --json`. Verify a running trial with `node setup.mjs verify --json`. Keep credentials in private settings.
+
+</details>
+
+The [setup guide](docs/blog-setup.md) includes commands for running the blog yourself, setting your branding, and choosing any companion apps. The [reader theme guide](docs/reader-themes.md) covers the seven layouts and their display settings. The [localization guide](docs/localization.md) covers English, Khmer, Spanish, Arabic, and additional translations.
 
 ## Development
 

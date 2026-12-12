@@ -67,3 +67,6 @@ playwright-report/
 /public/*.png
 /public/*.svg
 /public/fonts/
+
+# Private local trial state and logs
+/.gt-local/

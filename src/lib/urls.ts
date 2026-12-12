@@ -3,6 +3,16 @@ export function withTrailingSlash(path: string): string {
   return path.endsWith('/') ? path : `${path}/`
 }
 
+export function contactInvitationHref(value: unknown): string | null {
+  if (typeof value !== 'string' || !/^https?:\/\//i.test(value.trim())) return null
+  try {
+    const url = new URL(value)
+    return url.username || url.password ? null : url.href
+  } catch {
+    return null
+  }
+}
+
 // Next can pass an encoded dynamic segment during on-demand prerendering,
 // while route handlers and metadata may receive the decoded param.
 export function decodeRouteSlug(segment: string): string {

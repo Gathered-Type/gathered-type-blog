@@ -32,6 +32,8 @@ test('a checkout without an installation marker resolves the public defaults', (
   assert.equal(pack.storageNamespace, 'gathered-type')
   assert.equal(pack.databaseBackupPrefix, 'gathered-type-blog')
   assert.deepEqual(assets, [])
+  assert.match(readFileSync(join(root, 'src/site-pack/generated/reader-settings.ts'), 'utf8'), /hasInstallationReader = false/)
+  assert.doesNotMatch(readFileSync(join(root, 'src/site-pack/generated/reader.ts'), 'utf8'), /private\//)
   assert.match(readFileSync(join(root, 'src/site-pack/generated/fonts.css'), 'utf8'), /@font-face/)
 })
 

@@ -1,12 +1,13 @@
-import { routeOpenGraphLocale } from '@/i18n/locale'
-import { contentLanguageAttributes } from '@/i18n/locale'
+import { routeOpenGraphLocale, contentLanguageAttributes } from '@/i18n/locale'
 import { message } from '@/i18n'
 import { getSiteIdentity } from '@/lib/get-site-identity'
 import config from '@payload-config'
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { CdnImage as Image } from '@/components/cdn-image'
-import { Clock3, Eye, MessageCircle, Share2 } from 'lucide-react'
+import { installationReader } from '@/site-pack/generated/reader'
+import { layouts } from '@/themes'
+import { toStory, outline } from '@/themes/story'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload, type Where } from 'payload'
@@ -33,9 +34,9 @@ import {
 import { blogPostingJsonLd, breadcrumbJsonLd, serializeJsonLd } from '@/lib/jsonld'
 import { attachPostCardCounters } from '@/lib/post-card-counters'
 import { defaultOgImage, seoTitle } from '@/lib/seo'
-import { formatDate, formatNumber } from '@/lib/utils'
+import { formatNumber } from '@/lib/utils'
 import { absoluteUrl } from '@/lib/site-origin'
-import { decodeRouteSlug, authorPath, categoryPath, pagePath, postPath, tagPath } from '@/lib/urls'
+import { decodeRouteSlug, authorPath, pagePath, postPath, tagPath } from '@/lib/urls'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -805,113 +806,6 @@ function GallerySection({ items }: { items: GalleryMedia[] }) {
   )
 }
 
-function PostCategoryLinks({ categories }: { categories: ReturnType<typeof relationDocs> }) {
-  if (categories.length === 0) return null
-
-  return (
-    <div className="post-category-rail">
-      {categories.map((category, index) =>
-        category.slug ? (
-          <Link
-            key={category.id || category.slug}
-            href={categoryPath(category.slug)}
-            className={index === 0 ? 'post-primary-category' : 'post-secondary-category'}
-          >
-            {category.name}
-          </Link>
-        ) : null,
-      )}
-    </div>
-  )
-}
-
-function authorInitial(name: string) {
-  // Take the first non-whitespace character of the name. Works for both
-  // Khmer (single glyph or grapheme cluster) and Latin names.
-  for (const ch of name.trim()) return ch
-  return '·'
-}
-
-function PostBylineRow({
-  authors,
-  commentsTotal,
-  post,
-  viewsTotal,
-}: {
-  authors: PostAuthor[]
-  commentsTotal: number
-  post: { publishedAt?: null | string; readingTime?: null | number }
-  viewsTotal: number
-}) {
-  const primaryAuthor = authors[0] ?? null
-  const primaryName = primaryAuthor?.name || primaryAuthor?.email || message('author')
-
-  return (
-    <div className="post-byline-row">
-      <div className="post-byline">
-        {primaryAuthor && (
-          <span className="post-byline-avatar" aria-hidden>
-            {authorInitial(primaryName)}
-          </span>
-        )}
-        <span className="post-byline-text">
-          {primaryAuthor && (
-            <>
-              <span className="post-byline-label">{message('by')}</span>
-              <span className="post-byline-name">
-                {authors.map((author, index) => {
-                  const name = author.name || author.email || message('author')
-                  const suffix = index < authors.length - 1 ? ', ' : ''
-                  return author.slug ? (
-                    <span key={author.id || author.slug}>
-                      <Link href={authorPath(author.slug)}>{name}</Link>
-                      {suffix}
-                    </span>
-                  ) : (
-                    <span key={author.id || name}>
-                      {name}
-                      {suffix}
-                    </span>
-                  )
-                })}
-              </span>
-            </>
-          )}
-          {primaryAuthor && post.publishedAt && <span className="post-byline-sep" aria-hidden />}
-          {post.publishedAt && (
-            <time dateTime={post.publishedAt} className="post-byline-date">
-              {formatDate(post.publishedAt)}
-            </time>
-          )}
-          {typeof post.readingTime === 'number' && post.readingTime > 0 && (
-            <>
-              <span className="post-byline-sep" aria-hidden />
-              <span className="post-stat-reading-time">
-                {message('readingTime')} {formatNumber(post.readingTime)} {message('minutes')}
-              </span>
-            </>
-          )}
-        </span>
-      </div>
-      <div className="post-byline-stats">
-        <span className="post-stat">
-          <Eye className="meta-icon size-[1.05rem]" aria-hidden />
-          <span className="post-stat-label">{message('views')}</span>
-          <span className="post-stat-value">{formatNumber(viewsTotal)}</span>
-          <span className="post-stat-label">{message('times')}</span>
-        </span>
-        {commentsTotal > 0 && (
-          <span className="post-stat">
-            <MessageCircle className="meta-icon size-[1.05rem]" aria-hidden />
-            <span className="post-stat-value">{formatNumber(commentsTotal)}</span>
-            <span className="post-stat-label">{message('commentLabel')}</span>
-          </span>
-        )}
-      </div>
-    </div>
-  )
-}
-
 function ExternalLinkCallout({ link }: { link: unknown }) {
   if (!link || typeof link !== 'object') return null
 
@@ -954,51 +848,6 @@ function ExternalLinkCallout({ link }: { link: unknown }) {
         >
           {fieldString(data.ctaLabel) || message('visitLink')}
         </a>
-      </div>
-    </aside>
-  )
-}
-
-function PostSidebar({ posts }: { posts: PostCardPost[] }) {
-  if (posts.length === 0) return null
-
-  return (
-    <aside className="min-w-0 lg:sticky lg:top-8 lg:self-start" aria-labelledby="dont-miss-heading">
-      <div className="pt-1">
-        <div className="pick-eyebrow">
-          <span className="pick-eyebrow__rule" aria-hidden />
-          <h2 id="dont-miss-heading">{message('dontMiss')}</h2>
-          <span className="pick-eyebrow__rule" aria-hidden />
-        </div>
-        <ol className="pick-list mt-7">
-          {posts.map((post, index) => {
-            if (!post.slug) return null
-
-            const image = mediaUrl(post.featuredImage, 'card')
-
-            return (
-              <li key={post.id}>
-                <Link href={postPath(post.slug)} className="pick-card group">
-                  <div className="pick-card__media">
-                    {image && (
-                      <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1920px) 440px, (min-width: 1536px) 400px, (min-width: 1280px) 360px, (min-width: 1024px) 330px, calc(100vw - 48px)"
-                        className="object-cover"
-                      />
-                    )}
-                  </div>
-                  <span className="pick-card__badge" aria-hidden>
-                    {formatNumber(index + 1)}
-                  </span>
-                  <h3 className="pick-card__title">{post.title}</h3>
-                </Link>
-              </li>
-            )
-          })}
-        </ol>
       </div>
     </aside>
   )
@@ -1119,12 +968,18 @@ export default async function RootContentPage({ params }: Props) {
         />
         <Breadcrumbs items={[{ href: '/', label: message('home') }, { label: page.title }]} />
         <header className="stagger-in">
-          <h1 {...contentLanguageAttributes} className="max-w-3xl text-[2.15rem] font-normal leading-[1.16] sm:text-[2.65rem] xl:text-[3rem] 2xl:text-[3.4rem]">
+          <h1
+            {...contentLanguageAttributes}
+            className="max-w-3xl text-[2.15rem] font-normal leading-[1.16] sm:text-[2.65rem] xl:text-[3rem] 2xl:text-[3.4rem]"
+          >
             {page.title}
           </h1>
         </header>
         {page.content && (
-          <div {...contentLanguageAttributes} className="mt-10 stagger-in stagger-in-delay-1 prose-article">
+          <div
+            {...contentLanguageAttributes}
+            className="mt-10 stagger-in stagger-in-delay-1 prose-article"
+          >
             <PostContent data={page.content} />
           </div>
         )}
@@ -1135,7 +990,8 @@ export default async function RootContentPage({ params }: Props) {
   const [post, postSettings] = await Promise.all([findPost(slug, isDraftMode), findPostSettings()])
   if (!post) notFound()
 
-  const image = mediaUrl(post.featuredImage)
+  const brand = await getSiteIdentity()
+  const image = brand.showImages && mediaUrl(post.featuredImage)
   // Hero LCP: serve Payload's pre-generated 16:9 R2 variants straight from the
   // CDN edge to avoid image processing on cache misses at the origin.
   const heroImage = mediaSrcSet(post.featuredImage, [
@@ -1144,7 +1000,6 @@ export default async function RootContentPage({ params }: Props) {
     { size: 'feature', width: 1920 },
   ])
   const authors = relationDocs<PostAuthor>(post.authors)
-  const names = authorNames(post.authors)
   const categories = relationDocs(post.categories)
   const tags = relationDocs(post.tags)
   const showTopShare =
@@ -1227,228 +1082,300 @@ export default async function RootContentPage({ params }: Props) {
       attachPostCardCounters(dontMissPosts),
     ])
 
-  return (
-    <div className="editorial-shell mx-auto grid gap-10 py-4 sm:py-12 lg:grid-cols-[minmax(0,1fr)_330px] lg:items-start lg:gap-[72px] xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-[80px] 2xl:grid-cols-[minmax(0,1fr)_400px] 2xl:gap-[100px] 3xl:grid-cols-[minmax(0,1fr)_440px] 3xl:gap-[140px]">
-      <article className="min-w-0">
-        <PostViewBeacon postId={String(post.id)} />
+  const schema = (
+    <>
+      <PostViewBeacon postId={String(post.id)} />
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(blogPostingJsonLd(structuredDataPost, await getSiteIdentity())),
-          }}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(blogPostingJsonLd(structuredDataPost, brand)),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            breadcrumbJsonLd([
+              { name: message('home'), url: absoluteUrl('/') },
+              { name: post.title, url: absoluteUrl(postPath(post.slug)) },
+            ]),
+          ),
+        }}
+      />
+    </>
+  )
+  const before = (
+    <>
+      {showTopShare && (
+        <ShareButtons
+          initialShares={sharesTotal}
+          postId={String(post.id)}
+          title={post.title}
+          url={canonicalUrl}
         />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(
-              breadcrumbJsonLd([
-                { name: message('home'), url: absoluteUrl('/') },
-                { name: post.title, url: absoluteUrl(postPath(post.slug)) },
-              ]),
-            ),
-          }}
-        />
+      )}
 
-        <Breadcrumbs items={[{ href: '/', label: message('home') }, { label: post.title }]} />
+      <ExternalLinkCallout link={post.externalUrl} />
+    </>
+  )
+  const photo =
+    image && heroImage && !hasFeaturedVideo && !showHeroBodyVideo ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={heroImage.src}
+        srcSet={heroImage.srcSet}
+        alt={mediaAlt(post.featuredImage)}
+        width={heroImage.width}
+        height={heroImage.height}
+        loading="eager"
+        fetchPriority="high"
+        decoding="async"
+        sizes={
+          brand.readerTheme
+            ? '100vw'
+            : '(min-width: 1920px) 940px, (min-width: 1536px) 880px, (min-width: 1280px) 800px, (min-width: 1024px) 760px, calc(100vw - 24px)'
+        }
+        className="h-auto w-full bg-muted object-contain"
+      />
+    ) : null
+  const hero = hasFeaturedVideo ? (
+    <FeaturedVideo video={post.featuredVideo} />
+  ) : showHeroBodyVideo && leadingVideoBlock ? (
+    <HeroBodyVideo block={leadingVideoBlock} />
+  ) : (
+    photo
+  )
+  const { data, headings } = brand.readerTheme
+    ? outline(articleBodyContent)
+    : { data: articleBodyContent, headings: [] }
+  const body = (
+    <>
+      <GallerySection items={galleryMedia} />
 
-        <header className="mt-2 stagger-in stagger-in-delay-1 sm:mt-8">
-          {categories.length > 0 && (
-            <div className="mb-3">
-              <PostCategoryLinks categories={categories} />
-            </div>
-          )}
-          <h1 {...contentLanguageAttributes} className="post-title">{post.title}</h1>
-          {post.subtitle && <p {...contentLanguageAttributes} className="post-subtitle">{post.subtitle}</p>}
-          {post.excerpt && <p {...contentLanguageAttributes} className="post-excerpt">{post.excerpt}</p>}
-          <PostBylineRow
-            authors={authors}
-            commentsTotal={commentsTotal}
-            post={{
-              publishedAt: typeof post.publishedAt === 'string' ? post.publishedAt : null,
-              readingTime: typeof post.readingTime === 'number' ? post.readingTime : null,
-            }}
-            viewsTotal={viewsTotal}
-          />
-        </header>
-
-        {showTopShare && (
-          <ShareButtons
-            initialShares={sharesTotal}
-            postId={String(post.id)}
-            title={post.title}
-            url={canonicalUrl}
-          />
-        )}
-
-        <ExternalLinkCallout link={post.externalUrl} />
-
-        <FeaturedVideo video={post.featuredVideo} />
-
-        {showHeroBodyVideo && leadingVideoBlock && <HeroBodyVideo block={leadingVideoBlock} />}
-
-        {image && heroImage && !hasFeaturedVideo && !showHeroBodyVideo && (
-          <figure className="post-featured-figure">
-            {/* Plain <img> (not next/image): the responsive srcset points at
-                Payload's R2 size variants on the configured media host, served from the
-                Cloudflare edge near readers — no origin optimizer round-trip. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={heroImage.src}
-              srcSet={heroImage.srcSet}
-              alt={mediaAlt(post.featuredImage)}
-              width={heroImage.width}
-              height={heroImage.height}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              sizes="(min-width: 1920px) 940px, (min-width: 1536px) 880px, (min-width: 1280px) 800px, (min-width: 1024px) 760px, calc(100vw - 24px)"
-              className="h-auto w-full bg-muted object-contain"
-            />
-            {post.imageCredit && (
-              <figcaption className="post-featured-caption">{post.imageCredit}</figcaption>
-            )}
-          </figure>
-        )}
-
-        <GallerySection items={galleryMedia} />
-
-        {post.content && (
-          <div {...contentLanguageAttributes} className="mt-12 stagger-in stagger-in-delay-2 prose-article">
-            {/* When no hero media renders above, the first body image is the
+      {post.content && (
+        <div
+          {...contentLanguageAttributes}
+          className={
+            brand.readerTheme
+              ? 'reader-prose prose-article'
+              : 'mt-12 stagger-in stagger-in-delay-2 prose-article'
+          }
+        >
+          {/* When no hero media renders above, the first body image is the
                 likely LCP — load it eagerly + high-priority instead of lazy. */}
-            <PostContent
-              data={articleBodyContent}
-              withNewsletter
-              eagerFirstImage={!image && !hasFeaturedVideo && !showHeroBodyVideo}
-            />
-          </div>
-        )}
-
-        {downloads.length > 0 && (
-          <ArticleDownloads key={post.id} postId={post.id} downloads={downloads} />
-        )}
-
-        {showBottomShare && (
-          <ShareButtons
-            initialShares={sharesTotal}
-            postId={String(post.id)}
-            title={post.title}
-            url={canonicalUrl}
+          <PostContent
+            data={data}
+            withNewsletter
+            eagerFirstImage={!image && !hasFeaturedVideo && !showHeroBodyVideo}
           />
-        )}
+        </div>
+      )}
 
-        {postSettings.showVoting && (
-          <VoteBox initialScore={votesScoreTotal} postId={String(post.id)} />
-        )}
+      {downloads.length > 0 && (
+        <ArticleDownloads key={post.id} postId={post.id} downloads={downloads} />
+      )}
+    </>
+  )
+  const after = (
+    <>
+      {showBottomShare && (
+        <ShareButtons
+          initialShares={sharesTotal}
+          postId={String(post.id)}
+          title={post.title}
+          url={canonicalUrl}
+        />
+      )}
 
-        {postSettings.showReactions && (
-          <ReactionBar postId={String(post.id)} counts={counters?.reactionsTotal} />
-        )}
+      {postSettings.showVoting && (
+        <VoteBox initialScore={votesScoreTotal} postId={String(post.id)} />
+      )}
 
-        {tags.length > 0 && (
-          <footer className="mt-12 flex flex-wrap gap-2 border-t border-border/60 pt-6 font-sans text-sm">
-            {tags.map((tag) =>
-              tag.slug ? (
-                <Link
-                  key={tag.id || tag.slug}
-                  href={tagPath(tag.slug)}
-                  className="text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
-                >
-                  #{tag.name}
-                </Link>
-              ) : null,
-            )}
-          </footer>
-        )}
+      {postSettings.showReactions && (
+        <ReactionBar postId={String(post.id)} counts={counters?.reactionsTotal} />
+      )}
 
+      {tags.length > 0 && (
+        <footer className="mt-12 flex flex-wrap gap-2 border-t border-border/60 pt-6 font-sans text-sm">
+          {tags.map((tag) =>
+            tag.slug ? (
+              <Link
+                key={tag.id || tag.slug}
+                href={tagPath(tag.slug)}
+                className="text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+              >
+                #{tag.name}
+              </Link>
+            ) : null,
+          )}
+        </footer>
+      )}
+
+      {brand.showAuthor && (
         <div className="cv-auto">
           <AuthorInfo authors={authors} />
         </div>
+      )}
 
-        {postSettings.showPreviousNext && hasAdjacentPosts && (
-          <nav className="cv-auto mt-10 grid gap-3 border-y border-border/60 py-5 font-sans sm:grid-cols-2">
-            {adjacentPosts.previousPost?.slug ? (
-              <Link
-                href={postPath(adjacentPosts.previousPost.slug)}
-                rel="prev"
-                className="group block rounded-sm border border-border/70 p-4 transition-colors hover:border-primary"
-              >
-                <span className="text-xs font-semibold uppercase text-muted-foreground">{message('previous')}</span>
-                <span className="mt-2 block text-base font-semibold leading-tight transition-colors group-hover:text-primary">
-                  {adjacentPosts.previousPost.title}
-                </span>
-              </Link>
-            ) : (
-              <span />
-            )}
-            {adjacentPosts.nextPost?.slug ? (
-              <Link
-                href={postPath(adjacentPosts.nextPost.slug)}
-                rel="next"
-                className="group block rounded-sm border border-border/70 p-4 text-left transition-colors hover:border-primary sm:text-right"
-              >
-                <span className="text-xs font-semibold uppercase text-muted-foreground">
-                  {message('next')}
-                </span>
-                <span className="mt-2 block text-base font-semibold leading-tight transition-colors group-hover:text-primary">
-                  {adjacentPosts.nextPost.title}
-                </span>
-              </Link>
-            ) : (
-              <span />
-            )}
-          </nav>
-        )}
+      {postSettings.showPreviousNext && hasAdjacentPosts && (
+        <nav className="cv-auto mt-10 grid gap-3 border-y border-border/60 py-5 font-sans sm:grid-cols-2">
+          {adjacentPosts.previousPost?.slug ? (
+            <Link
+              href={postPath(adjacentPosts.previousPost.slug)}
+              rel="prev"
+              className="group block rounded-sm border border-border/70 p-4 transition-colors hover:border-primary"
+            >
+              <span className="text-xs font-semibold uppercase text-muted-foreground">
+                {message('previous')}
+              </span>
+              <span className="mt-2 block text-base font-semibold leading-tight transition-colors group-hover:text-primary">
+                {adjacentPosts.previousPost.title}
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {adjacentPosts.nextPost?.slug ? (
+            <Link
+              href={postPath(adjacentPosts.nextPost.slug)}
+              rel="next"
+              className="group block rounded-sm border border-border/70 p-4 text-start transition-colors hover:border-primary sm:text-end"
+            >
+              <span className="text-xs font-semibold uppercase text-muted-foreground">
+                {message('next')}
+              </span>
+              <span className="mt-2 block text-base font-semibold leading-tight transition-colors group-hover:text-primary">
+                {adjacentPosts.nextPost.title}
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )}
 
-        {postSettings.showRelatedPosts && relatedPostsWithCounters.length > 0 && (
+      {postSettings.showRelatedPosts && relatedPostsWithCounters.length > 0 && (
+        <section
+          className="cv-auto mt-12 border-t border-border/60 pt-8"
+          aria-labelledby="related-heading"
+        >
+          <div className="flex items-center gap-3">
+            <h2 id="related-heading" className="editorial-section-title">
+              {message('relatedArticles')}
+            </h2>
+            <div className="h-1 flex-1 bg-primary" />
+          </div>
+          <div className="mt-6 grid gap-7 sm:grid-cols-3">
+            {relatedPostsWithCounters.map((relatedPost) => (
+              <PostCard key={relatedPost.id} post={relatedPost} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {postSettings.showMoreFromCategory &&
+        moreFromCategory &&
+        moreFromCategoryPostsWithCounters.length > 0 && (
           <section
             className="cv-auto mt-12 border-t border-border/60 pt-8"
-            aria-labelledby="related-heading"
+            aria-labelledby="more-category-heading"
           >
             <div className="flex items-center gap-3">
-              <h2 id="related-heading" className="editorial-section-title">
-                {message('relatedArticles')}
+              <h2 id="more-category-heading" className="editorial-section-title">
+                {message('moreFrom')} {moreFromCategory.categoryName}
               </h2>
               <div className="h-1 flex-1 bg-primary" />
             </div>
-            <div className="mt-6 grid gap-7 sm:grid-cols-3">
-              {relatedPostsWithCounters.map((relatedPost) => (
-                <PostCard key={relatedPost.id} post={relatedPost} />
+            <div className="mt-6 grid gap-7 sm:grid-cols-2">
+              {moreFromCategoryPostsWithCounters.map((categoryPost) => (
+                <PostCard key={categoryPost.id} post={categoryPost} />
               ))}
             </div>
           </section>
         )}
 
-        {postSettings.showMoreFromCategory &&
-          moreFromCategory &&
-          moreFromCategoryPostsWithCounters.length > 0 && (
-            <section
-              className="cv-auto mt-12 border-t border-border/60 pt-8"
-              aria-labelledby="more-category-heading"
-            >
-              <div className="flex items-center gap-3">
-                <h2 id="more-category-heading" className="editorial-section-title">
-                  {message('moreFrom')} {moreFromCategory.categoryName}
-                </h2>
-                <div className="h-1 flex-1 bg-primary" />
-              </div>
-              <div className="mt-6 grid gap-7 sm:grid-cols-2">
-                {moreFromCategoryPostsWithCounters.map((categoryPost) => (
-                  <PostCard key={categoryPost.id} post={categoryPost} />
-                ))}
-              </div>
-            </section>
-          )}
+      {postSettings.commentsEnabled && (
+        <div className="cv-auto">
+          <CommentSection comments={comments} postId={String(post.id)} />
+        </div>
+      )}
+    </>
+  )
 
-        {postSettings.commentsEnabled && (
-          <div className="cv-auto">
-            <CommentSection comments={comments} postId={String(post.id)} />
-          </div>
+  const picks = postSettings.showDontMiss ? dontMissPostsWithCounters : []
+  if (!brand.readerTheme && installationReader) {
+    return (
+      <installationReader.Article
+        {...{ post, authors, categories, commentsTotal, viewsTotal, picks }}
+      >
+        {schema}
+        {before}
+        {photo ? (
+          <figure className="post-featured-figure">
+            {photo}
+            {post.imageCredit && (
+              <figcaption className="post-featured-caption">{post.imageCredit}</figcaption>
+            )}
+          </figure>
+        ) : (
+          hero
         )}
-      </article>
+        {body}
+        {after}
+      </installationReader.Article>
+    )
+  }
 
-      {postSettings.showDontMiss && <PostSidebar posts={dontMissPostsWithCounters} />}
+  const { Article } = layouts[brand.readerTheme ?? 'journal']
+  const story = toStory({ ...post, counters: { viewsTotal, commentsTotal, sharesTotal } }, brand)
+  const meta = (
+    <div className="reader-meta">
+      {authors.map(
+        (a) =>
+          a.name && (
+            <bdi key={a.id || a.name} {...contentLanguageAttributes}>
+              {a.slug ? <Link href={authorPath(a.slug)}>{a.name}</Link> : a.name}
+            </bdi>
+          ),
+      )}
+      {story.date && <time dateTime={story.publishedAt}>{story.date}</time>}
+      {story.readingTime && <span>{story.readingTime}</span>}
+      {story.views && <span>{message('viewCount', story.views)}</span>}
+      {postSettings.commentsEnabled && commentsTotal > 0 && (
+        <span>{message('commentCount', formatNumber(commentsTotal))}</span>
+      )}
     </div>
+  )
+  const sidebar = picks.length ? (
+    <aside className="reader-picks">
+      <h2>{message('dontMiss')}</h2>
+      {picks.map((pick) => (
+        <PostCard key={pick.id} post={pick} variant="list" />
+      ))}
+    </aside>
+  ) : null
+
+  return (
+    <>
+      {schema}
+      <Article
+        {...{ story, headings, hero, meta, sidebar }}
+        after={<div className="reader-after">{after}</div>}
+      >
+        {photo && post.imageCredit && (
+          <p className="reader-credit" {...contentLanguageAttributes}>
+            {post.imageCredit}
+          </p>
+        )}
+        {post.subtitle && (
+          <p className="reader-subtitle" {...contentLanguageAttributes}>
+            {post.subtitle}
+          </p>
+        )}
+        {before}
+        {body}
+      </Article>
+    </>
   )
 }

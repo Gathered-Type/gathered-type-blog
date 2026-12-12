@@ -193,7 +193,7 @@ export async function SiteFooter() {
   const backToTopEnabled = footerSettings.backToTopEnabled !== false
 
   return (
-    <footer className="mt-24 border-t border-border/60 bg-[var(--editorial-footer)] font-sans">
+    <footer className={`${brand.readerTheme ? 'reader-footer' : 'mt-24'} border-t border-border/60 bg-[var(--editorial-footer)] font-sans`}>
       {brand.showNewsletter && <GhostNewsletter siteName={brand.localName} />}
       {showPrefooter && (
         <div className="border-b border-border/70 bg-background">
@@ -237,13 +237,10 @@ export async function SiteFooter() {
 
       <div className="editorial-shell mx-auto grid gap-8 px-6 py-10 md:grid-cols-[1.2fr_2fr] xl:gap-12 xl:py-14 2xl:py-16">
         <div>
-          {/* Section heading mirrors the editorial pattern used in the
-              article sidebar ("កុំខកខាន" eyebrow) — solid Khmer display
-              face, no decorative underline. */}
           <h2 className="font-display text-[1.55rem] font-normal leading-[1.4] text-foreground">
-            {message('aboutUs')}
+            {brand.readerTheme ? brand.mastheadName : message('aboutUs')}
           </h2>
-          {description && (
+          {description && (!brand.readerTheme || description !== brand.mastheadName) && (
             <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
               {description}
             </p>

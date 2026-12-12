@@ -42,6 +42,45 @@ importers:
       '@aws-sdk/lib-storage':
         specifier: 3.1098.0
         version: 3.1098.0(@aws-sdk/client-s3@3.1098.0)
+      '@fontsource-variable/archivo':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/dm-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/figtree':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/instrument-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/kantumruy-pro':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/literata':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/newsreader':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/noto-sans-khmer':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/noto-serif-khmer':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/public-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/source-sans-3':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/hanuman':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/koh-santepheap':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@marsidev/react-turnstile':
         specifier: ^1.5.2
         version: 1.5.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -913,6 +952,45 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/archivo@5.3.1':
+    resolution: {integrity: sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg==}
+
+  '@fontsource-variable/dm-sans@5.3.1':
+    resolution: {integrity: sha512-0BcrkzE8zG/6tShi1iXIZ2HXRflTtgtKICxRGOOls/+oxrOhDRbDGdmHvRIe4DY6XcDVP6fukIQJGBSmNEygeg==}
+
+  '@fontsource-variable/figtree@5.3.1':
+    resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
+
+  '@fontsource-variable/instrument-sans@5.3.1':
+    resolution: {integrity: sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==}
+
+  '@fontsource-variable/kantumruy-pro@5.3.1':
+    resolution: {integrity: sha512-BQ3R+iDAieuN+6zKaPMWetFL7iq3kcYZ2BWPceZOiecosqTuz4Yn6PUXw+QM7u6CBsPRfd0xh7t7IntJnXsmuQ==}
+
+  '@fontsource-variable/literata@5.3.1':
+    resolution: {integrity: sha512-7RoXGs8zRVm1XR8YIkRrc07hTm+63elDGzMLqBpxI4k99USlITpRBhAYUK7gpl/rNY1ZrMGAdHbi9yg7omPthA==}
+
+  '@fontsource-variable/newsreader@5.3.1':
+    resolution: {integrity: sha512-4Q0C5ZKVhL2s6H89ZGsbqdSkA7mc4mcbjw1281TLggSU5ukNrCmF4Ut+4FQmirV/uXzqJ8bw68oe6xRs+tDf3A==}
+
+  '@fontsource-variable/noto-sans-khmer@5.3.1':
+    resolution: {integrity: sha512-dap2N/H6Z12mvScmvfCobD43e7tSuDCjFB+ad6ohONJyA4U6TWUsRP8adm1w+RiaOfSmWY4X0z6YDgdI/+HWDg==}
+
+  '@fontsource-variable/noto-serif-khmer@5.3.1':
+    resolution: {integrity: sha512-vtfWzEj8UzQhh4dWSCk9w6Bu9URxKmF3LbhIs7RNoTTVEEn4XAEVhAT9VysHfFGubLLRdAfkiOjsU6ubIndLqQ==}
+
+  '@fontsource-variable/public-sans@5.3.1':
+    resolution: {integrity: sha512-CqFfKAccDwwTjSB+8xcAyiCbOcd9V35/Jm/X01OjmAkzTX5+MO78vw09oNfX9qxYcdEf+/wTc0X0SjcEIkMXEQ==}
+
+  '@fontsource-variable/source-sans-3@5.3.2':
+    resolution: {integrity: sha512-G1t3yt64PlbNXspYNxXe3chh/cv6K1gTOmV36MCaDkmfTyNOaUB7Aqhs/ceUlOxIDvn1rOpwV2eViE/ke+F+Gw==}
+
+  '@fontsource/hanuman@5.3.1':
+    resolution: {integrity: sha512-Rm3vZEUXYYYH2k5ugqkiOKAEhqioZjN2Sznpaa1KPjpyhkKFMfdSV+Djg+1THIoiG57LRiuvZMTGWN1JH83C2g==}
+
+  '@fontsource/koh-santepheap@5.3.1':
+    resolution: {integrity: sha512-CZbC5MwjB2sIjn42OrOUiux2kjNRC8+jpNpj45aAMn20ZSEbV7L5jO1NC5hdn9VijM+YNy7lLOPg9WDDhGaChw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -5494,6 +5572,32 @@ snapshots:
       tabbable: 6.5.0
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/archivo@5.3.1': {}
+
+  '@fontsource-variable/dm-sans@5.3.1': {}
+
+  '@fontsource-variable/figtree@5.3.1': {}
+
+  '@fontsource-variable/instrument-sans@5.3.1': {}
+
+  '@fontsource-variable/kantumruy-pro@5.3.1': {}
+
+  '@fontsource-variable/literata@5.3.1': {}
+
+  '@fontsource-variable/newsreader@5.3.1': {}
+
+  '@fontsource-variable/noto-sans-khmer@5.3.1': {}
+
+  '@fontsource-variable/noto-serif-khmer@5.3.1': {}
+
+  '@fontsource-variable/public-sans@5.3.1': {}
+
+  '@fontsource-variable/source-sans-3@5.3.2': {}
+
+  '@fontsource/hanuman@5.3.1': {}
+
+  '@fontsource/koh-santepheap@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

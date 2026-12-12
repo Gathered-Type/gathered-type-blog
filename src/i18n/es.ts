@@ -1,6 +1,12 @@
 import type { MessageCatalog } from './types'
 
 export const es = {
+  articleContents: 'En este artículo',
+  smallerText: 'Texto más pequeño',
+  largerText: 'Texto más grande',
+  browsePassages: 'Explorar por pasaje',
+  keyPassage: 'Pasaje principal',
+  readDuration: '{0} min de lectura',
   newsletterTitle: 'Recibe artículos nuevos por correo',
   newsletterInlineTitle: 'Lee lo último de {site}',
   newsletterDescription: 'Suscríbete gratis para recibir nuevos artículos y novedades de {site}.',

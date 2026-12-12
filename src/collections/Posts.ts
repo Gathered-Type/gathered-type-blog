@@ -218,7 +218,8 @@ export const Posts: CollectionConfig = {
               }),
               admin: {
                 className: 'post-body-field',
-                description: 'Use the toolbar to format text or add a link, image, or video.',
+                description:
+                  'Use the toolbar to format text or add a link, image, or video. Type / to insert a Contact invitation.',
               },
             },
             {

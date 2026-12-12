@@ -35,3 +35,6 @@ public/fonts/**/OFL.txt
 public/fonts/roboto/*.txt
 public/fonts/content/
 public/fonts/nokora/
+
+# Private local trial state and logs
+/.gt-local/

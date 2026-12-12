@@ -1,6 +1,12 @@
 import type { MessageCatalog } from './types'
 
 export const km = {
+  articleContents: 'ក្នុងអត្ថបទនេះ',
+  smallerText: 'អក្សរតូចជាងមុន',
+  largerText: 'អក្សរធំជាងមុន',
+  browsePassages: 'រកមើលតាមបទគម្ពីរ',
+  keyPassage: 'បទគម្ពីរគន្លឹះ',
+  readDuration: 'អាន {0} នាទី',
   newsletterTitle: 'ទទួលអត្ថបទថ្មីៗតាមអ៊ីមែល',
   newsletterInlineTitle: 'អានអត្ថបទថ្មីៗពី{site}',
   newsletterDescription: 'ចុះឈ្មោះដោយឥតគិតថ្លៃ ដើម្បីទទួលអត្ថបទ និងព័ត៌មានថ្មីៗពី{site}។',

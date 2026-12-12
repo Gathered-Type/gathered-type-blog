@@ -1,0 +1,98 @@
+// Payload admin translations are independent of the reader's interface locale.
+// Keep the theme names stable so an editor can identify a design in any language.
+import type { adminI18n } from './admin'
+
+type Language = keyof typeof adminI18n.supportedLanguages
+
+export const readerLabels = {
+  theme: {
+    en: 'Reader theme',
+    ar: 'سمة القراءة',
+    es: 'Tema de lectura',
+    fr: 'Thème de lecture',
+    pt: 'Tema de leitura',
+    th: 'ธีมสำหรับผู้อ่าน',
+    vi: 'Giao diện đọc',
+  },
+  features: {
+    en: 'Reader features',
+    ar: 'خصائص القراءة',
+    es: 'Funciones de lectura',
+    fr: 'Options de lecture',
+    pt: 'Opções de leitura',
+    th: 'ตัวเลือกสำหรับผู้อ่าน',
+    vi: 'Tùy chọn đọc',
+  },
+  installation: {
+    en: 'Installation default',
+    ar: 'الإعداد الافتراضي للموقع',
+    es: 'Predeterminado del sitio',
+    fr: 'Thème du site par défaut',
+    pt: 'Padrão do site',
+    th: 'ค่าเริ่มต้นของเว็บไซต์',
+    vi: 'Mặc định của trang',
+  },
+  description: {
+    en: 'Choose a theme for the entire site. Clear the selection to restore the default.',
+    ar: 'اختر سمة للموقع بأكمله. أزل الاختيار لاستعادة السمة الافتراضية.',
+    es: 'Elige un tema para todo el sitio. Borra la selección para restaurar el tema predeterminado.',
+    fr: 'Choisissez un thème pour tout le site. Effacez la sélection pour rétablir le thème par défaut.',
+    pt: 'Escolha um tema para todo o site. Limpe a seleção para restaurar o padrão.',
+    th: 'เลือกธีมสำหรับทั้งเว็บไซต์ ล้างตัวเลือกเพื่อกลับไปใช้ธีมเริ่มต้น',
+    vi: 'Chọn giao diện cho toàn trang. Bỏ chọn để khôi phục giao diện mặc định.',
+  },
+  images: {
+    en: 'Show featured images on the homepage, articles and archives',
+    ar: 'عرض الصور البارزة في الصفحة الرئيسية والمقالات والأرشيف',
+    es: 'Mostrar imágenes destacadas en la portada, los artículos y los archivos',
+    fr: 'Afficher les images à la une sur la page d’accueil, dans les articles et les archives',
+    pt: 'Mostrar imagens de destaque na página inicial, nos artigos e nos arquivos',
+    th: 'แสดงภาพเด่นในหน้าแรก บทความ และคลังบทความ',
+    vi: 'Hiện ảnh đại diện ở trang chủ, bài viết và trang lưu trữ',
+  },
+  views: {
+    en: 'Display view counts to readers',
+    ar: 'عرض عدد المشاهدات للقراء',
+    es: 'Mostrar el número de visitas',
+    fr: 'Afficher le nombre de vues',
+    pt: 'Mostrar o número de visualizações',
+    th: 'แสดงจำนวนครั้งที่อ่าน',
+    vi: 'Hiện số lượt xem',
+  },
+  duration: {
+    en: 'Show reading time',
+    ar: 'عرض وقت القراءة',
+    es: 'Mostrar el tiempo de lectura',
+    fr: 'Afficher le temps de lecture',
+    pt: 'Mostrar o tempo de leitura',
+    th: 'แสดงเวลาในการอ่าน',
+    vi: 'Hiện thời gian đọc',
+  },
+  author: {
+    en: 'Show the author profile below articles',
+    ar: 'عرض نبذة عن الكاتب أسفل المقالات',
+    es: 'Mostrar el perfil del autor al final del artículo',
+    fr: 'Afficher le profil de l’auteur sous les articles',
+    pt: 'Mostrar o perfil do autor abaixo dos artigos',
+    th: 'แสดงประวัติผู้เขียนใต้บทความ',
+    vi: 'Hiện hồ sơ tác giả dưới bài viết',
+  },
+  rankings: {
+    en: 'Show most viewed articles on the homepage',
+    ar: 'عرض المقالات الأكثر مشاهدة في الصفحة الرئيسية',
+    es: 'Mostrar los artículos más vistos en la portada',
+    fr: 'Afficher les articles les plus lus sur la page d’accueil',
+    pt: 'Mostrar os artigos mais vistos na página inicial',
+    th: 'แสดงบทความที่มีผู้อ่านมากที่สุดในหน้าแรก',
+    vi: 'Hiện các bài được xem nhiều nhất ở trang chủ',
+  },
+  newsletter: {
+    en: 'Show newsletter forms when configured',
+    ar: 'عرض نماذج الاشتراك في النشرة عند إعدادها',
+    es: 'Mostrar formularios de suscripción si están configurados',
+    fr: 'Afficher les formulaires d’abonnement configurés',
+    pt: 'Mostrar formulários de inscrição quando configurados',
+    th: 'แสดงแบบฟอร์มสมัครรับจดหมายข่าวเมื่อตั้งค่าแล้ว',
+    vi: 'Hiện biểu mẫu đăng ký nhận bản tin khi đã cấu hình',
+  },
+} satisfies Record<string, Record<Language, string>>

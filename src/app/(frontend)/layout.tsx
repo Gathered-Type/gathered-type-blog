@@ -11,9 +11,36 @@ import { SiteFooter } from '@/components/site-footer'
 import { serializeJsonLd, websiteJsonLd } from '@/lib/jsonld'
 import { defaultOgImage } from '@/lib/seo'
 import { getDownloadGateSettings } from '@/lib/deployment'
+import { ThemeProvider } from 'next-themes'
+import { Fragment } from 'react'
 import './styles.css'
 import '@/site-pack/generated/fonts.css'
 import '@/site-pack/generated/theme.css'
+import '@fontsource-variable/newsreader'
+import '@fontsource-variable/newsreader/wght-italic.css'
+import '@fontsource-variable/instrument-sans'
+import '@fontsource-variable/public-sans'
+import '@fontsource-variable/literata'
+import '@fontsource-variable/literata/wght-italic.css'
+import '@fontsource-variable/source-sans-3'
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/archivo'
+import '@fontsource-variable/figtree'
+import '@fontsource-variable/kantumruy-pro'
+import '@fontsource-variable/noto-serif-khmer'
+import '@fontsource-variable/noto-sans-khmer'
+import '@fontsource/hanuman/400.css'
+import '@fontsource/hanuman/700.css'
+import '@fontsource/koh-santepheap/400.css'
+import '@fontsource/koh-santepheap/700.css'
+import '@/themes/base.css'
+import '@/themes/journal/theme.css'
+import '@/themes/desk/theme.css'
+import '@/themes/reading-room/theme.css'
+import '@/themes/open-bible/theme.css'
+import '@/themes/notebook/theme.css'
+import '@/themes/landscape/theme.css'
+import '@/themes/clear/theme.css'
 import { fontClassName } from '@/site-pack/generated/fonts'
 
 // Build-time read so the gaId is inlined into the bundle and the analytics
@@ -25,8 +52,10 @@ const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getSiteIdentity()
   const image = defaultOgImage(brand)
-  const title = brand.usePack ? sitePack.title ?? brand.name : brand.name
-  const description = brand.usePack ? sitePack.description ?? brand.description : brand.description
+  const title = brand.usePack ? (sitePack.title ?? brand.name) : brand.name
+  const description = brand.usePack
+    ? (sitePack.description ?? brand.description)
+    : brand.description
   return {
     // Default title used by routes without their own metadata; post/page/list
     // routes pass an already-branded string (`X - Site name`) via seoTitle()
@@ -36,9 +65,12 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: process.env.NEXT_PUBLIC_SERVER_URL
       ? new URL(process.env.NEXT_PUBLIC_SERVER_URL)
       : undefined,
-    icons: brand.fixedCard || (!brand.logo && brand.bundledBrand)
-      ? sitePack.icons
-      : brand.logo ? { icon: brand.logo, apple: brand.logo } : {},
+    icons:
+      brand.fixedCard || (!brand.logo && brand.bundledBrand)
+        ? sitePack.icons
+        : brand.logo
+          ? { icon: brand.logo, apple: brand.logo }
+          : {},
     // Site-wide OG defaults. Pages that set their own `openGraph` (posts,
     // articles) override these entirely — but routes that don't define
     // metadata of their own (homepage, list pages) inherit this fallback so
@@ -49,7 +81,6 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       images: image ? [image] : [],
-
     },
     twitter: {
       card: 'summary_large_image',
@@ -77,12 +108,26 @@ function mediaPreconnectOrigin(): string | null {
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
   const brand = await getSiteIdentity()
   const mediaOrigin = mediaPreconnectOrigin()
+  const appearance = brand.readerTheme
+    ? {
+        '--reader-custom':
+          brand.accent?.toLowerCase() === sitePack.storedAccent.toLowerCase()
+            ? undefined
+            : brand.accent,
+      }
+    : { '--editorial-accent': brand.accent }
+  const Provider = brand.readerTheme ? ThemeProvider : Fragment
   return (
     <html
       lang={siteLocale.tag}
       className={fontClassName}
-      dir={sitePack.preserveReaderFormatting && siteLocale.direction === 'ltr' ? undefined : siteLocale.direction}
-      style={brand.accent ? { '--editorial-accent': brand.accent } as React.CSSProperties : undefined}
+      dir={
+        sitePack.preserveReaderFormatting && siteLocale.direction === 'ltr'
+          ? undefined
+          : siteLocale.direction
+      }
+      data-reader-theme={brand.readerTheme ?? undefined}
+      style={appearance as React.CSSProperties}
       suppressHydrationWarning
     >
       <body className="flex min-h-dvh flex-col">
@@ -94,17 +139,27 @@ export default async function FrontendLayout({ children }: { children: React.Rea
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd(brand)) }}
         />
-        <SiteHeader />
-        <main className="flex-1">
-          <DownloadGateProvider
-            siteName={brand.localName}
-            settings={getDownloadGateSettings()}
-            organizationLabel={installationMessage('organizationOptional')}
-          >
-            {children}
-          </DownloadGateProvider>
-        </main>
-        <SiteFooter />
+        <Provider
+          {...(brand.readerTheme
+            ? {
+                attribute: 'class' as const,
+                storageKey: sitePack.storageNamespace + '-reader-appearance',
+                disableTransitionOnChange: true,
+              }
+            : {})}
+        >
+          <SiteHeader />
+          <main className="flex-1">
+            <DownloadGateProvider
+              siteName={brand.localName}
+              settings={getDownloadGateSettings()}
+              organizationLabel={installationMessage('organizationOptional')}
+            >
+              {children}
+            </DownloadGateProvider>
+          </main>
+          <SiteFooter />
+        </Provider>
       </body>
       {/* `@next/third-parties/google` injects gtag.js and wires up
           route-change pageview events automatically. We mount it through

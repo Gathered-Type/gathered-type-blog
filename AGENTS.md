@@ -1,5 +1,7 @@
 # Gathered Type Blog
 
+For a fresh installation read [setup/README.md](setup/README.md) first. For self-hosting, price the full plan in the owner’s region and prepare private settings with `node setup/host.mjs`. Use `node setup.mjs` only for a local trial. Obtain approval before charges, DNS changes or public access. Verify sign-in, persistence and restore before handoff. Keep secrets out of chat, logs and Git.
+
 For a fresh local install follow [docs/blog-setup.md](docs/blog-setup.md). Keep PostgreSQL, uploads, and the site on local addresses. Use an empty database, filesystem media, a fresh Payload secret, and blank optional integration settings. Let the operator create their administrator account directly in the browser.
 
 The application uses Next.js and Payload. Collection and global config live in `src/collections/` and `src/globals/`. Reader strings live in `src/i18n/`. Run `pnpm generate:types` and `pnpm generate:importmap` after changing the CMS config. `pnpm typecheck` runs both commands. Persist schema changes as reviewed migrations in `src/migrations/`. Verify migrations against a local database before running a production build.

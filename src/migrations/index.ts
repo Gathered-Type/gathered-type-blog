@@ -24,6 +24,8 @@ import * as migration_20261105_000000_add_payload_3_92_columns from './20261105_
 import * as migration_20261123_000000_khmer_search_v2 from './20261123_000000_khmer_search_v2';
 import * as migration_20261202_050124_article_downloads from './20261202_050124_article_downloads';
 import * as migration_20261205_162521_database_backups from './20261205_162521_database_backups';
+import * as migration_20261209_221255_article_contact_invitation from './20261209_221255_article_contact_invitation';
+import * as migration_20261212_023239_reader_themes from './20261212_023239_reader_themes';
 
 export const migrations = [
   {
@@ -114,12 +116,12 @@ export const migrations = [
   {
     up: migration_20260610_181302_add_body_image_sizes.up,
     down: migration_20260610_181302_add_body_image_sizes.down,
-    name: '20260610_181302_add_body_image_sizes'
+    name: '20260610_181302_add_body_image_sizes',
   },
   {
     up: migration_20260611_000000_add_hero_image_sizes.up,
     down: migration_20260611_000000_add_hero_image_sizes.down,
-    name: '20260611_000000_add_hero_image_sizes'
+    name: '20260611_000000_add_hero_image_sizes',
   },
   {
     up: migration_20260703_000000_add_post_geo_description.up,
@@ -154,6 +156,16 @@ export const migrations = [
   {
     up: migration_20261205_162521_database_backups.up,
     down: migration_20261205_162521_database_backups.down,
-    name: '20261205_162521_database_backups'
+    name: '20261205_162521_database_backups',
+  },
+  {
+    up: migration_20261209_221255_article_contact_invitation.up,
+    down: migration_20261209_221255_article_contact_invitation.down,
+    name: '20261209_221255_article_contact_invitation',
+  },
+  {
+    up: migration_20261212_023239_reader_themes.up,
+    down: migration_20261212_023239_reader_themes.down,
+    name: '20261212_023239_reader_themes'
   },
 ];

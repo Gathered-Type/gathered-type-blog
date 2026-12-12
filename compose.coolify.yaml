@@ -1,0 +1,39 @@
+# Docker Compose build pack. Route only the services listed in setup/README.md.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: setup/Dockerfile
+    restart: unless-stopped
+    expose: ["3051"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/.local/media
+    environment:
+      DATABASE_URI: postgresql://payload:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/payload
+      MEDIA_STORAGE: local
+      PAYLOAD_DISABLE_DB_PUSH: "true"
+      NEXT_PUBLIC_SITE_LOCALE: ${NEXT_PUBLIC_SITE_LOCALE:-en}
+      NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:?Set NEXT_PUBLIC_SERVER_URL}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Set PAYLOAD_SECRET}
+      PAYLOAD_JOBS_RUN_TOKEN: ${PAYLOAD_JOBS_RUN_TOKEN:?Set PAYLOAD_JOBS_RUN_TOKEN}
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: payload
+      POSTGRES_DB: payload
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "payload", "-d", "payload"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  database:
+  uploads:
