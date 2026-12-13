@@ -20,7 +20,8 @@ import { captureSocialPublishState, wasPublishedBeforeSave } from '../lib/social
 import { postSearchField } from '../fields/postSearch'
 import { postEditorSections, postEditorTabsClass } from '../lib/post-editor-sections'
 import { slugField } from '../fields/slug'
-import { generateKhmerGeoDescription } from '../lib/admin-ai/openrouter'
+import { searchSettings } from '../lib/admin-ai/language'
+import { publishedAnswerSummary } from '../lib/admin-ai/openrouter'
 
 function normalizeDate(value: unknown) {
   if (typeof value !== 'string' && !(value instanceof Date)) return null
@@ -570,9 +571,9 @@ export const Posts: CollectionConfig = {
     },
     {
       name: 'geoDescription',
-      label: contentLocale.language === 'km' ? 'AI answer summary' : 'Answer summary',
+      label: 'AI answer summary',
       type: 'textarea',
-      admin: { hidden: contentLocale.language === 'km' },
+      admin: { hidden: true },
     },
     {
       name: 'layout',
@@ -627,7 +628,7 @@ export const Posts: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
-      async ({ context, data, operation, originalDoc }) => {
+      async ({ context, data, operation, originalDoc, req }) => {
         if (operation === 'create' || operation === 'update') {
           if (data?._status === 'published') {
             const requestedPublishedAt = normalizeDate(data.publishedAt) ?? new Date().toISOString()
@@ -675,22 +676,18 @@ export const Posts: CollectionConfig = {
             }
           }
 
-          const incomingGeoDescription =
-            typeof data?.geoDescription === 'string' ? data.geoDescription.trim() : ''
-          if (
-            contentLocale.language === 'km' &&
-            !incomingGeoDescription &&
-            data?._status === 'published' &&
-            !context.fromMigration
-          ) {
+          const summary = data.geoDescription === undefined ? originalDoc?.geoDescription : data.geoDescription
+          const blankSummary = summary == null || (typeof summary === 'string' && !summary.trim())
+          if (blankSummary && data._status === 'published' && !context.fromMigration) {
             try {
-              const generated = await generateKhmerGeoDescription({
-                content: data?.content ?? originalDoc?.content,
-                excerpt: data?.excerpt ?? originalDoc?.excerpt,
-                title: data?.title ?? originalDoc?.title,
-              })
-              if (generated) {
-                data.geoDescription = generated
+              const { language, autoSummary } = await searchSettings(req)
+              if (autoSummary) {
+                const generated = await publishedAnswerSummary({
+                  content: data.content ?? originalDoc?.content,
+                  excerpt: data.excerpt ?? originalDoc?.excerpt,
+                  title: data.title ?? originalDoc?.title,
+                }, language)
+                if (generated) data.geoDescription = generated
               }
             } catch {
               // Publishing should not fail just because an optional AI summary failed.

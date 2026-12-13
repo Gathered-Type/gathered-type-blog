@@ -1,3 +1,4 @@
+import { searchLanguage, validateSearchLanguage } from '../lib/admin-ai/language'
 import { readerLabels } from '../i18n/reader-settings'
 import { readerThemes } from '../themes/settings'
 import { hasInstallationReader } from '../site-pack/generated/reader-settings'
@@ -46,6 +47,31 @@ export const SiteSettings: GlobalConfig = {
       relationTo: 'media',
       admin: {
         description: 'Masthead, browser icon, and preview image. Sites using a custom name can leave this empty for a text masthead.',
+      },
+    },
+    {
+      name: 'aiSearchLanguage',
+      type: 'text',
+      label: 'AI writing language',
+      maxLength: 80,
+      validate: validateSearchLanguage,
+      admin: {
+        placeholder: searchLanguage(),
+        description: `For article search descriptions and answer summaries. Enter a language name or tag, such as Spanish or pt-BR. Leave blank for ${searchLanguage()}. This does not change the site interface.`,
+      },
+    },
+    {
+      name: 'aiSummaryMode',
+      type: 'select',
+      label: 'AI answer summaries',
+      options: [
+        { label: 'Only when an editor requests a draft', value: 'manual' },
+        { label: 'Also fill an empty summary on publication', value: 'automatic' },
+      ],
+      admin: {
+        isClearable: true,
+        placeholder: 'Use the site default',
+        description: 'AI drafting sends article text to OpenRouter and may incur charges. Automatic summaries default to on for Khmer sites writing in Khmer and off elsewhere. Existing summaries are kept.',
       },
     },
     {

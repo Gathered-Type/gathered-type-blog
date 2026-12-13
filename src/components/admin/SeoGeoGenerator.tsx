@@ -1,12 +1,13 @@
 'use client'
 
-import { useDocumentInfo, useField, useForm } from '@payloadcms/ui'
+import { useField, useForm } from '@payloadcms/ui'
 import React, { useEffect, useState } from 'react'
 
 type SeoGeoResponse = {
   description?: unknown
   error?: string
   geoDescription?: unknown
+  language?: string
   message?: string
 }
 
@@ -127,20 +128,13 @@ async function requestSeoGeo(doc: unknown) {
   if (!res.ok) throw new Error(data.message || data.error || String(res.status))
 
   return {
+    language: stringValue(data.language),
     description: stringValue(data.description),
     geoDescription: stringValue(data.geoDescription),
   }
 }
 
-export function SeoGeoGenerator() {
-  const { collectionSlug } = useDocumentInfo()
-
-  if (collectionSlug !== 'posts') return null
-
-  return <SeoGeoGeneratorInner />
-}
-
-function SeoGeoGeneratorInner() {
+export function SeoGeoGenerator({ language }: { language: string }) {
   const { getData } = useForm()
   const { value: geoValue, setValue: setGeoDescription } = useField<string>({
     path: 'geoDescription',
@@ -184,7 +178,7 @@ function SeoGeoGeneratorInner() {
 
   const generate = async () => {
     setStatus('generating')
-    setMessage('Reading the article body and writing Khmer search text text.')
+    setMessage('Drafting the description and summary from your article…')
 
     try {
       const result = await requestSeoGeo(getData())
@@ -198,7 +192,7 @@ function SeoGeoGeneratorInner() {
       }
 
       setStatus('ready')
-      setMessage('Text added. Read it before you publish.')
+      setMessage(`Drafted in ${result.language}. Review both fields before publishing.`)
     } catch (error) {
       setStatus('error')
       setMessage(
@@ -218,9 +212,9 @@ function SeoGeoGeneratorInner() {
     <div className={`seo-geo-generator seo-geo-generator--${status}`}>
       <div className="seo-geo-generator__header">
         <div>
-          <p className="seo-geo-generator__eyebrow">Khmer search text</p>
+          <p className="seo-geo-generator__eyebrow">Search text · <bdi>{language}</bdi></p>
           <p className="field-description">
-            Write both fields yourself or use the article to fill them in.
+            Write your own text or draft it with OpenRouter. Choose the AI writing language in Settings → Site Settings.
           </p>
         </div>
         <button
@@ -262,8 +256,10 @@ function SeoGeoGeneratorInner() {
             id="seo-meta-description"
             className="seo-geo-generator__textarea"
             value={metaDescription}
+            readOnly={isGenerating}
+            dir="auto"
             rows={3}
-            placeholder="Write a short description in Khmer"
+            placeholder="Write a short description"
             onChange={(event) => {
               setMetaDescription(event.target.value)
               markEdited('Search description edited manually.')
@@ -287,8 +283,10 @@ function SeoGeoGeneratorInner() {
             id="seo-geo-summary"
             className="seo-geo-generator__textarea"
             value={geoDescription}
+            readOnly={isGenerating}
+            dir="auto"
             rows={5}
-            placeholder="Write a short summary in Khmer"
+            placeholder="Write a short summary"
             onChange={(event) => {
               setGeoDescription(event.target.value)
               markEdited('AI answer summary edited manually.')

@@ -10,7 +10,6 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
-import { seoFieldsWithGeoGenerator } from './fields/postSearch'
 import { BibleVerse } from './blocks/BibleVerse'
 import { ContactInvitation } from './blocks/ContactInvitation'
 import { DropCap } from './blocks/DropCap'
@@ -288,7 +287,6 @@ export default buildConfig({
     seoPlugin({
       collections: ['pages'],
       uploadsCollection: 'media',
-      fields: seoFieldsWithGeoGenerator,
       generateTitle: async ({ doc, req }) => {
         const name = sitePack.keepBundledIdentity ? sitePack.name :
           resolveSiteIdentity(await req.payload.findGlobal({ slug: 'siteSettings', depth: 0, req })).name

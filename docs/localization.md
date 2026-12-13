@@ -23,8 +23,14 @@ Payload's built-in admin interface ships with Arabic, English, French, Portugues
 
 1. Open **Settings → Site Settings** in Payload and set your publication's name, logo and tagline. Review the editable homepage, navigation and footer settings. Text saved in those settings is written by editors and takes precedence over default interface labels.
 2. Create categories, tags, articles and pages using the editor. Write titles, summaries, captions and image alt text in the language your audience reads. In non-Khmer content installations, the slug field generates a URL from the title or name, including accented or non-Latin letters. Use **Edit** to supply a custom slug. Keep the existing slug of a published item when editing its text.
-3. Review the search preview and add a meta description if needed. Non-Khmer content uses a manual SEO description and optional answer summary. When an article's excerpt is empty, the editor derives one from its written content. The optional AI helpers support English slugs and Khmer descriptions when the content language is Khmer.
+3. In **Settings → Site Settings → AI writing language**, enter a language name or tag such as English, العربية or pt-BR. Leave it blank for the language shown in the field. This setting applies immediately to new article search descriptions and answer summaries. It leaves the reader interface, URLs and existing text alone.
 4. For books, configure a Strapi catalog with content in your language. For newsletters, configure a Ghost publication with the desired email content and language. The blog translates its forms. The external systems own their records, confirmation emails and other messages. The book-download service accepts Khmer or English for confirmations, so it receives English on other sites. Supply your own privacy link and consent text through the existing `NEXT_PUBLIC_DOWNLOAD_*` settings when using a custom download campaign.
+
+## Draft search text
+
+In a post’s **Search preview**, write both fields yourself or choose **Use article text**. AI drafting requires an OpenRouter key and a model that supports your language. It sends the article title, excerpt and part of the body to OpenRouter. Review the wording before publishing. When there is no excerpt, Blog derives one from the article. The separate English slug helper still applies only to Khmer content.
+
+**AI answer summaries** lets you choose whether to fill an empty summary when a post goes live. This costs an additional model request and does not overwrite a saved summary. By default this runs only for Khmer sites writing in Khmer. Leave it on manual for editorial review before publication. If the provider is unavailable, the article can still be published.
 
 Article search uses the published title and excerpt. It preserves the Khmer-specific normalization and indexes, and uses ICU segmentation for the configured content language in its final search pass. It matches literal text and does not translate, transliterate or stem queries. Book search belongs to the connected catalog and does not share the article index.
 

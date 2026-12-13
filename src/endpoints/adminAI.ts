@@ -1,14 +1,14 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { hasRole } from '../access/roles'
-import { generateEnglishSlugFromTitle, generateKhmerSeoAndGeo } from '../lib/admin-ai/openrouter'
+import { generateEnglishSlugFromTitle, generateSearchField } from '../lib/admin-ai/openrouter'
+import { searchSettings } from '../lib/admin-ai/language'
 import { excerptFromContent } from '../lib/excerpt'
 import { createRateLimiter } from '../lib/rate-limit'
 
 const rateLimit = createRateLimiter()
 const SLUG_RATE_LIMIT = 20
 const SEO_GEO_RATE_LIMIT = 10
-const KHMER_RE = /[\u1780-\u17ff]/
 
 type SlugBody = {
   title?: unknown
@@ -86,49 +86,37 @@ async function handleGenerateSeoGeo(req: PayloadRequest): Promise<Response> {
     return Response.json(
       {
         error: 'missing_content',
-        message: 'Write the article body before generating SEO and GEO text.',
+        message: 'Write the article body before drafting the search description and summary.',
       },
       { status: 400 },
     )
   }
 
-  if (!KHMER_RE.test(bodyText)) {
+  if (!process.env.OPENROUTER_API_KEY) {
     return Response.json(
-      {
-        error: 'missing_khmer_content',
-        message: 'The article body needs Khmer text before generating SEO and GEO text.',
-      },
-      { status: 400 },
+      { error: 'openrouter_unavailable', message: 'Set up OpenRouter for AI drafts or write the text yourself.' },
+      { status: 503 },
     )
   }
 
   try {
-    const result = await generateKhmerSeoAndGeo({ content, excerpt, title })
-    if (!result.description && !result.geoDescription) {
+    const { language } = await searchSettings(req)
+    const input = { content, excerpt, title }
+    const [description, geoDescription] = await Promise.all([
+      generateSearchField(input, language, 'description'),
+      generateSearchField(input, language, 'geoDescription'),
+    ])
+    if (!description || !geoDescription) {
       return Response.json(
-        {
-          error: 'non_khmer_output',
-          message: 'The AI did not return Khmer text. Try again after checking the article body.',
-        },
+        { error: 'incomplete_draft', message: 'Could not draft both fields. Your text is unchanged. Try again.' },
         { status: 502 },
       )
     }
-
-    return Response.json(result)
-  } catch (error) {
-    req.payload.logger.error(
-      `[admin-ai] SEO/GEO generation failed: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
-    )
+    return Response.json({ description, geoDescription, language })
+  } catch {
+    req.payload.logger.error('[admin-ai] Search text generation failed.')
     return Response.json(
-      {
-        error: 'generation_failed',
-        message:
-          error instanceof Error && error.message
-            ? error.message
-            : 'Could not generate SEO and GEO text.',
-      },
+      { error: 'generation_failed', message: 'Could not draft search text. Try again or enter it manually.' },
       { status: 502 },
     )
   }
